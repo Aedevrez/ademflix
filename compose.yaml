@@ -1,0 +1,50 @@
+# Starts the whole app: `docker compose up`
+# Starts one service only: `docker compose up db`
+# Values like ${MYSQL_USER} come from the .env file next to this one.
+
+services:
+  db:
+    image: docker.io/library/mysql:8.4
+    environment:
+      MYSQL_DATABASE: ${MYSQL_DATABASE:?set MYSQL_DATABASE in .env}
+      MYSQL_USER: ${MYSQL_USER:?set MYSQL_USER in .env}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:?set MYSQL_PASSWORD in .env}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?set MYSQL_ROOT_PASSWORD in .env}
+    ports:
+      # Bound to 127.0.0.1 so only this computer can reach the database, not your network.
+      - "127.0.0.1:3306:3306"
+    volumes:
+      - db-data:/var/lib/mysql
+    healthcheck:
+      # Connecting over 127.0.0.1 (TCP) only succeeds once MySQL has finished its first-run setup.
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "--silent"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  backend:
+    build: ./backend
+    environment:
+      # Inside Compose, services reach each other by service name.
+      DB_HOST: db
+      MYSQL_DATABASE: ${MYSQL_DATABASE:?set MYSQL_DATABASE in .env}
+      MYSQL_USER: ${MYSQL_USER:?set MYSQL_USER in .env}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:?set MYSQL_PASSWORD in .env}
+    ports:
+      - "127.0.0.1:8080:8080"
+    depends_on:
+      db:
+        # Wait for the db healthcheck, not just for the container to start.
+        condition: service_healthy
+
+  frontend:
+    build: ./frontend
+    ports:
+      # Open http://localhost:8081 to use the app.
+      - "127.0.0.1:8081:8080"
+    depends_on:
+      - backend
+
+volumes:
+  # A named volume keeps the data when the container is removed. `docker compose down -v` deletes it.
+  db-data:
