@@ -14,7 +14,8 @@ All ports are bound to `127.0.0.1`, so only your own computer can reach them.
 
 ## Status
 
-Tier 0 done: the three services start and talk to each other. See `ROADMAP.md`.
+Tier 1 done: browse a list of public-domain movies and open each one's page. See `ROADMAP.md`.
+Movie descriptions are adapted from Wikipedia; see `CREDITS.md`.
 
 ## Prerequisites
 

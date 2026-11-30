@@ -1,14 +1,20 @@
+import tailwindcss from '@tailwindcss/vite'
 import react from '@vitejs/plugin-react'
+import path from 'node:path'
 import { defineConfig } from 'vitest/config'
 
 // https://vite.dev/config/
 export default defineConfig({
-  plugins: [react()],
+  plugins: [react(), tailwindcss()],
+  resolve: {
+    // "@/components/ui/card" means "src/components/ui/card" (same alias as in tsconfig).
+    alias: { '@': path.resolve(import.meta.dirname, 'src') },
+  },
   server: {
-    // Forward backend paths to Spring Boot, so the browser only ever talks to
+    // Forward API calls to Spring Boot, so the browser only ever talks to
     // this dev server (same origin, no CORS needed).
     proxy: {
-      '/actuator': 'http://localhost:8080',
+      '/api': 'http://localhost:8080',
     },
   },
   test: {

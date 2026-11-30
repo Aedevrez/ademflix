@@ -10,11 +10,11 @@ later tiers are deliberately rough.
 
 - [x] **Tier 0: Walking skeleton.** MySQL, Spring Boot and React start with one command and talk
   to each other; each also runs on its own. Health check end to end.
-- [ ] **Tier 1: Browse movies.** Movies table with migrations and seed data, list/detail API,
-  list and detail pages. Choose UI library (shadcn/ui vs daisyUI) and icons. Modular-monolith
-  package layout starts here. 🎨
+- [x] **Tier 1: Browse movies.** Movies table with Flyway migrations and 10 public-domain seed films,
+  list/detail API with Problem Details errors, list and detail pages with shadcn/ui, Tailwind and
+  lucide icons. Package-private `movie` module. 🎨
 - [ ] **Tier 2: Manage movies.** Create, edit, delete with validation; genres as a many-to-many
-  join table. 🎨
+  join table. TanStack Query for data loading. 🎨
 - [ ] **Tier 3: Users & login.** Registration and login (Spring Security), user and admin roles;
   movie editing becomes admin-only. 🔒 🎨
 - [ ] **Tier 4: Star ratings.** 1–5 stars, one rating per user per movie, average shown. 🔒 🎨
