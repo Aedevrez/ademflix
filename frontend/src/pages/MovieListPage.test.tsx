@@ -1,6 +1,7 @@
-import { cleanup, render, screen } from '@testing-library/react'
+import { cleanup, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
 import { afterEach, expect, test, vi } from 'vitest'
+import { renderWithQueryClient } from '@/test-utils'
 import MovieListPage from './MovieListPage'
 
 afterEach(() => {
@@ -9,7 +10,7 @@ afterEach(() => {
 })
 
 function renderPage() {
-  render(
+  renderWithQueryClient(
     <MemoryRouter>
       <MovieListPage />
     </MemoryRouter>,
@@ -30,8 +31,8 @@ test('lists movies as links to their detail pages', async () => {
     'fetch',
     vi.fn().mockResolvedValue(
       Response.json([
-        { id: 'id-1', title: 'Charade', releaseYear: 1963, posterUrl: null },
-        { id: 'id-2', title: 'Metropolis', releaseYear: 1927, posterUrl: null },
+        { id: 'id-1', title: 'Charade', releaseYear: 1963, posterUrl: null, genres: [{ id: 'g-1', name: 'Mystery' }] },
+        { id: 'id-2', title: 'Metropolis', releaseYear: 1927, posterUrl: null, genres: [] },
       ]),
     ),
   )
@@ -41,7 +42,8 @@ test('lists movies as links to their detail pages', async () => {
   const link = await screen.findByRole('link', { name: /Charade/ })
   expect(link.getAttribute('href')).toBe('/movies/id-1')
   expect(screen.getByText('1927')).toBeTruthy()
-  expect(screen.getAllByRole('listitem')).toHaveLength(2)
+  expect(screen.getByRole('list', { name: 'Genres' }).textContent).toBe('Mystery')
+  expect(screen.getAllByRole('link', { name: /Charade|Metropolis/ })).toHaveLength(2)
 })
 
 test('shows a message when the list is empty', async () => {
@@ -58,4 +60,12 @@ test('shows an error when the backend fails', async () => {
   renderPage()
 
   expect((await screen.findByRole('alert')).textContent).toContain("Couldn't load the movies")
+})
+
+test('links to the page for adding a movie', () => {
+  vi.stubGlobal('fetch', vi.fn().mockReturnValue(new Promise(() => {})))
+
+  renderPage()
+
+  expect(screen.getByRole('link', { name: 'Add movie' }).getAttribute('href')).toBe('/movies/new')
 })

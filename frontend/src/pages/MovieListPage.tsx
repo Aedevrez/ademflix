@@ -1,21 +1,33 @@
-import { Film } from 'lucide-react'
+import { useQuery } from '@tanstack/react-query'
+import { Film, Plus } from 'lucide-react'
 import { Link } from 'react-router'
+import { buttonVariants } from '@/components/ui/button-variants'
 import { Card } from '@/components/ui/card'
 import { Skeleton } from '@/components/ui/skeleton'
-import type { MovieSummary } from '@/api'
-import { useApi } from '@/useApi'
+import { getJson, type MovieSummary } from '@/api'
+import GenreBadges from '@/components/GenreBadges'
 
 // Same grid for the real list and the loading placeholders, so nothing jumps when data arrives.
 const GRID = 'grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5'
 
 function MovieListPage() {
-  const movies = useApi<MovieSummary[]>('/api/movies')
+  // The key names this data in the cache. Saving a movie later invalidates ['movies'], which also covers ['movies', id].
+  const movies = useQuery({
+    queryKey: ['movies'],
+    queryFn: ({ signal }) => getJson<MovieSummary[]>('/api/movies', signal),
+  })
 
   return (
     <main className="mx-auto max-w-6xl px-4 py-10">
-      <h1 className="mb-8 text-4xl font-bold tracking-tight">AdemFlix</h1>
+      <div className="mb-8 flex items-center justify-between gap-4">
+        <h1 className="text-4xl font-bold tracking-tight">AdemFlix</h1>
+        <Link to="/movies/new" className={buttonVariants()}>
+          <Plus aria-hidden="true" />
+          Add movie
+        </Link>
+      </div>
 
-      {movies.status === 'loading' && (
+      {movies.status === 'pending' && (
         <div className={GRID} aria-busy="true" aria-label="Loading movies">
           {Array.from({ length: 10 }, (_, i) => (
             <Skeleton key={i} className="aspect-[2/3] rounded-xl motion-reduce:animate-none" />
@@ -61,6 +73,7 @@ function MovieCard({ movie }: { movie: MovieSummary }) {
         <div className="p-3">
           <h2 className="line-clamp-2 font-medium leading-snug">{movie.title}</h2>
           <p className="text-sm text-muted-foreground">{movie.releaseYear}</p>
+          <GenreBadges genres={movie.genres} className="mt-2" />
         </div>
       </Card>
     </Link>

@@ -3,6 +3,7 @@ package io.github.aedevrez.ademflix.movie;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import io.github.aedevrez.ademflix.TestcontainersConfiguration;
+import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -35,7 +36,7 @@ class MovieControllerTest {
                 .bodyJson()
                 .extractingPath("$[0]")
                 .asMap()
-                .containsOnlyKeys("id", "title", "releaseYear", "posterUrl")
+                .containsOnlyKeys("id", "title", "releaseYear", "posterUrl", "genres")
                 .containsEntry("id", "01a20ada-2c08-712b-8003-a5f0c9e1d7bc")
                 .containsEntry("releaseYear", 1963);
     }
@@ -51,6 +52,27 @@ class MovieControllerTest {
         response.extractingPath("$.runtimeMinutes").isEqualTo(113);
         response.extractingPath("$.descriptionSourceUrl").isEqualTo("https://en.wikipedia.org/wiki/Charade_(1963_film)");
         response.extractingPath("$.description").asString().isNotBlank();
+        response.extractingPath("$.genres[*].name").isEqualTo(List.of("Mystery", "Romance", "Thriller"));
+    }
+
+    @Test
+    void listIncludesEachMoviesGenres() {
+        assertThat(mvc.get().uri("/api/movies"))
+                .hasStatusOk()
+                .bodyJson()
+                .extractingPath("$[0].genres[0]")
+                .asMap()
+                .containsEntry("id", "01a20ada-3c00-7000-8000-000000000008")
+                .containsEntry("name", "Mystery");
+    }
+
+    @Test
+    void genreListReturnsAllGenresSortedByName() {
+        var response = assertThat(mvc.get().uri("/api/genres")).hasStatusOk().bodyJson();
+
+        response.extractingPath("$.length()").isEqualTo(12);
+        response.extractingPath("$[0].name").isEqualTo("Action");
+        response.extractingPath("$[11].name").isEqualTo("Western");
     }
 
     @Test

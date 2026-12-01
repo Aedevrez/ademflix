@@ -7,7 +7,7 @@
 - **Name:** AdemFlix
 - **What it does (one paragraph):** A movie catalog where users browse movies, rate them with stars and leave comments. Built tier by tier as a learning project; a later phase splits it into microservices.
 - **Stack:** Java 25 + Spring Boot 4.1 (Maven wrapper) backend, React + TypeScript + Vite (Node 24) frontend served by nginx, MySQL 8.4; everything runs with Docker Compose (rootless Docker on the dev machine). Hosting: not decided yet.
-- **Current tier:** Tier 0 done — see `ROADMAP.md`
+- **Current tier:** Tier 2 done — see `ROADMAP.md`
 - **Commands:**
   - Install: `cp .env.example .env` (set passwords); `cd frontend && npm ci`
   - Run: `docker compose up --build` → http://localhost:8081

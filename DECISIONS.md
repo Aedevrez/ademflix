@@ -94,3 +94,47 @@
 
 ## 2026-11-27 — GitHub only for now (Tier 1)
 - **Decision:** The repo lives on GitHub; a Codeberg mirror may come later. Where CI runs is decided in Tier 7.
+
+## 2026-12-01 — Genres: fixed list, many-to-many join table (Tier 2)
+- **Context:** A movie can belong to several genres.
+- **Options considered:** a text column on `movies`; a `genres` table with a `movie_genres` join table; genres editable in the UI.
+- **Decision:** `genres` (12 rows, fixed UUIDv7 ids) and `movie_genres` (primary key `(movie_id, genre_id)`), mapped as a unidirectional `@ManyToMany` on `Movie`. The list changes only through migrations; zero or more genres per movie. The seed films are tagged in `V4`.
+- **Why:** Real relational data with no duplicates, queryable later for filters (Tier 6). A fixed list keeps the tier small.
+- **Consequences:** `ON DELETE CASCADE` removes a deleted movie's links; a genre in use can't be deleted. Editing the genre list becomes an admin feature once roles exist (Tier 3 or later). Movie queries load genres with `@EntityGraph` to avoid N+1 queries and `LazyInitializationException`.
+
+## 2026-12-01 — Optional description source, Wikipedia only (Tier 2)
+- **Context:** Hand-written descriptions have no source; Wikipedia-based ones need a CC BY-SA credit.
+- **Decision:** `description_source_url` is nullable. When set, it must be an `https://en.wikipedia.org/wiki/…` URL, and only then does the detail page show the credit line.
+- **Why:** The credit text says "Wikipedia", so it stays true; own text gets no fake credit.
+- **Consequences:** Other sources would need a more generic credit line.
+
+## 2026-12-01 — Validation and errors (Tier 2)
+- **Decision:** `spring-boot-starter-validation` with annotations on a `MovieRequest` record (title 1–200, year 1888 to next year via the custom `@NotAfterNextYear`, runtime 1–999 optional, description 1–5,000, Wikipedia URL optional). Rules that need the database live in `MovieService`: same title and year → 409 (also a unique key in `V3`), unknown genre id → 400. `ApiExceptionHandler` adds an `errors` map (field → message) to 400 Problem Details.
+- **Why:** The standard Spring way; the server stays the single source of truth, and the form can show each message next to its field.
+- **Consequences:** Two saves of the same title and year in the same instant: the second hits the unique key and gets a 500 instead of a 409. No data damage; revisit if it ever happens.
+
+## 2026-12-01 — PUT replaces the whole movie, hard delete, no locking yet (Tier 2)
+- **Options considered:** PATCH vs PUT; soft vs hard delete; optimistic locking now or later.
+- **Decision:** `PUT` with every field (the form pre-fills and sends unchanged fields back), real `DELETE` behind a confirmation dialog, no version column.
+- **Why:** The standard pattern for form pages; no `null`-vs-missing ambiguity; nothing needs deleted rows yet.
+- **Consequences:** Two people editing at once → last save wins. Add optimistic locking (version column, 409 on a stale save) in Tier 3, when there are several users. Ratings and comments (Tiers 4–5) must be handled when a movie is deleted.
+
+## 2026-12-01 — Change log lines now, audit trail later (Tier 2)
+- **Decision:** `MovieService` logs one INFO line per create, update and delete, with the movie id only.
+- **Why:** Cheap and useful now; "who changed what" needs logged-in users.
+- **Consequences:** A real audit trail (own table or Hibernate Envers) is a candidate for Tier 3 or later.
+
+## 2026-12-01 — Frontend data and forms (Tier 2)
+- **Options considered:** plain React forms + built-in browser features; React Hook Form + Zod; React 19 form actions.
+- **Decision:** Plain forms. `@tanstack/react-query` 5.108.4 (pinned) replaces `useApi`: `useQuery` for reads, `useMutation` for saves. Query keys `['movies']`, `['movies', id]`, `['genres']`; a save invalidates `['movies']` (prefix match). No retries for 4xx. One `MovieFormPage` for create and edit with *uncontrolled* inputs read via `FormData`; HTML validation attributes as hints, server errors shown per field, focus moves to the first invalid field. Delete confirms in a native `<dialog>` (`showModal()`).
+- **Why:** Only one new dependency; the browser already provides validation hints, focus trapping and Escape handling.
+- **Consequences:** Validation limits exist twice (HTML attributes, Java annotations); the Java ones count. Move to a form library only if forms grow a lot.
+
+## 2026-12-01 — UI components and `class-variance-authority` (Tier 2)
+- **Decision:** shadcn `Button` (variants `default`, `destructive`, `outline`, no `asChild`), `Input`, `Textarea`, `Badge` (one look, no variants), native `<label>`. `class-variance-authority` 0.7.1 pinned; it brings `clsx` 2.1.1. Button variants live in `button-variants.ts` so Fast Refresh keeps working.
+- **Consequences:** No new Radix packages. Buttons are 36 px tall (Apple recommends 44 for touch), the delete dialog has no animation and there is no "deleted" toast — all for the Tier 6 design pass.
+
+## 2026-12-01 — Editing is open to anyone until Tier 3 (Tier 2)
+- **Decision:** Create, edit and delete need no login yet.
+- **Why:** Ports are bound to `127.0.0.1` and nothing is deployed.
+- **Consequences:** **Do not expose the app beyond your own computer before Tier 3** makes editing admin-only.

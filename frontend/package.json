@@ -11,6 +11,8 @@
     "test": "vitest"
   },
   "dependencies": {
+    "@tanstack/react-query": "5.108.4",
+    "class-variance-authority": "0.7.1",
     "cn": "^0.5.2",
     "lucide-react": "^1.80.0",
     "react": "^19.3.1",

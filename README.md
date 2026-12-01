@@ -14,7 +14,8 @@ All ports are bound to `127.0.0.1`, so only your own computer can reach them.
 
 ## Status
 
-Tier 1 done: browse a list of public-domain movies and open each one's page. See `ROADMAP.md`.
+Tier 2 done: browse, add, edit and delete movies, with genres. See `ROADMAP.md`.
+There is no login yet, so anyone who can reach the app can change movies: keep it on your own computer.
 Movie descriptions are adapted from Wikipedia; see `CREDITS.md`.
 
 ## Prerequisites
